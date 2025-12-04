@@ -1,17 +1,20 @@
+// middleware parte da autenticação de JWT - [Heloysa]
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "../config/jwt.js";
 
+const SECRET = "MINHA_CHAVE_SECRETA_123";
 
-export function authMiddleware(req, res, next) {
-const token = req.headers.authorization?.split(" ")[1];
-if (!token) return res.status(401).json({ error: "No token provided" });
+export function autenticar(req, res, next) {
+  const authHeader = req.headers.authorization;
 
+  if (!authHeader)
+    return res.status(401).json({ msg: "Token não enviado" });
 
-try {
-const decoded = jwt.verify(token, JWT_SECRET);
-req.user = decoded;
-next();
-} catch (err) {
-res.status(401).json({ error: "Invalid token" });
-}
+  const token = authHeader.split(" ")[1];
+
+  jwt.verify(token, SECRET, (err, usuario) => {
+    if (err) return res.status(403).json({ msg: "Token inválido" });
+
+    req.usuario = usuario;
+    next();
+  });
 }
